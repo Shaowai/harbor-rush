@@ -1,5 +1,5 @@
 /*
-  港線追秒 · HarborPad 1.3.0 · 雙外接 LED
+  港線追秒 · HarborPad 1.4.0 · 雙外接 LED 與 LCD 1602 計分板
   Arduino IDE 選「NodeMCU-32S」，ESP32 by Espressif Systems。
   常開按鍵一端接指定 GPIO，另一端接 GND。USB 通訊速率 115200。
   可變電阻兩端分接 3V3 與 GND，滑動端接 GPIO34。切勿接 5V。
@@ -7,11 +7,18 @@
   綠燈：GPIO18 → 470 Ω → LED 長腳，短腳接 GND。連線確認後恆亮。
   紅燈：GPIO4  → 470 Ω → LED 長腳，短腳接 GND。碰撞閃三次，試燈亮 400 ms。
   每顆 LED 各用一顆電阻。板載燈保留倒數、衝刺與離線練習等提示。
+  Mirotek LCD 1602 四針 I²C 版，SDA 用 GPIO21、SCL 用 GPIO22，共用 GND。
+  先確認模組電壓。3.3V 版只接 3V3。5V 版兩條訊號線都需雙向 I²C 電位轉換。
+  使用 ESP32 內建 Wire，不必另裝 LCD 函式庫。斷電接線後再開機。
   選配 3.3V microSD 模組，CS 13、SCK 14、MISO 19、MOSI 23。只在收到 SAVE 時存檔。
   未連線時，同時按住左右兩秒，燈亮後全部放開，等燈再亮就按任一方向。
 */
 #include <Arduino.h>
 #include <Preferences.h>
+#ifndef HARBOR_LCD_ADDR
+#define HARBOR_LCD_ADDR 0  // 0 自動檢查 0x27、0x3F，其他背板可指定七位元位址
+#endif
+#include <Wire.h>
 #ifndef HARBOR_SD
 #define HARBOR_SD 1  // 改為 0 可移除 SD 備份功能
 #endif
@@ -27,6 +34,9 @@
 // 外接燈均為高電位點亮，兩個腳位獨立於板載燈和 microSD。
 constexpr uint8_t LINK_LED_PIN = 18;
 constexpr uint8_t HIT_LED_PIN = 4;
+constexpr uint8_t LCD_SDA_PIN = 21, LCD_SCL_PIN = 22;
+static_assert(HARBOR_LCD_ADDR == 0 || (HARBOR_LCD_ADDR >= 0x20 && HARBOR_LCD_ADDR <= 0x27) ||
+              (HARBOR_LCD_ADDR >= 0x38 && HARBOR_LCD_ADDR <= 0x3F), "Check PCF8574 address.");
 constexpr uint8_t LEFT_PIN = 25;
 constexpr uint8_t RIGHT_PIN = 26;
 constexpr uint8_t BRAKE_PIN = 27;
@@ -51,6 +61,10 @@ constexpr bool externalLedPinFree(uint8_t pin) {
 }
 static_assert(LINK_LED_PIN != HIT_LED_PIN && externalLedPinFree(LINK_LED_PIN) &&
               externalLedPinFree(HIT_LED_PIN), "External LEDs need separate, unused GPIOs.");
+static_assert(LCD_SDA_PIN != LCD_SCL_PIN && externalLedPinFree(LCD_SDA_PIN) &&
+              externalLedPinFree(LCD_SCL_PIN) && LCD_SDA_PIN != LINK_LED_PIN &&
+              LCD_SDA_PIN != HIT_LED_PIN && LCD_SCL_PIN != LINK_LED_PIN &&
+              LCD_SCL_PIN != HIT_LED_PIN, "LCD needs two free GPIOs.");
 
 static_assert(LIGHT_PIN != LEFT_PIN && LIGHT_PIN != RIGHT_PIN &&
               (!HAS_BRAKE || LIGHT_PIN != BRAKE_PIN), "LED and button pins must differ.");
@@ -89,12 +103,125 @@ bool online = false;
 bool neutralReported = false, linkConfirmed = false;
 uint32_t lastHost = 0, lastReport = 0, sequence = 0, lastEvent = 0;
 
+// HD44780 + 常見 PCF8574 背板：P0=RS、P1=RW、P2=E、P3=背光、P4..P7=D4..D7。
+// LCD,1 僅代表背板有回應且初始化指令寫入成功，無法從 I²C 判斷對比度。
+struct ScoreLcd {
+  uint8_t address = 0;
+  bool busReady = false, available = false, dirty = false;
+  uint32_t lastCheck = 0;
+  char target[2][17], shown[2][16];
+
+  bool probe(uint8_t addr) {
+    Wire.beginTransmission(addr);
+    return Wire.endTransmission() == 0;
+  }
+
+  static void nibble(uint8_t value, bool data) {
+    const uint8_t bits = (value & 0xF0) | 0x08 | (data ? 1 : 0);
+    Wire.write(bits);
+    Wire.write(bits | 0x04);
+    Wire.write(bits);
+  }
+
+  static void put(uint8_t value, bool data) {
+    nibble(value, data);
+    nibble(value << 4, data);
+  }
+
+  bool initialize() {
+    if (!busReady) return false;
+    address = HARBOR_LCD_ADDR;
+    if (address) {
+      if (!probe(address)) return false;
+    } else if (probe(0x27)) address = 0x27;
+    else if (probe(0x3F)) address = 0x3F;
+    else return false;
+    // 僅在開機或重連找回背板時等待上電穩定，依規格切換成四位元模式。
+    Wire.beginTransmission(address);
+    Wire.write(0x08);  // 背光開，E、RW、RS 先拉低
+    if (Wire.endTransmission()) return false;
+    delay(50);
+    for (int i = 0; i < 4; ++i) {
+      Wire.beginTransmission(address);
+      nibble(i == 3 ? 0x20 : 0x30, false);
+      if (Wire.endTransmission()) return false;
+      delayMicroseconds(i == 0 ? 5000 : 200);
+    }
+    Wire.beginTransmission(address);
+    put(0x28, false);  // 兩列、5×8
+    put(0x08, false);  // 暫關顯示
+    put(0x01, false);  // 僅初始化時清屏
+    if (Wire.endTransmission()) return false;
+    delayMicroseconds(2500);
+    Wire.beginTransmission(address);
+    put(0x06, false);  // 游標右移
+    put(0x0C, false);  // 顯示文字，不顯示游標
+    if (Wire.endTransmission()) return false;
+    memset(shown, ' ', sizeof(shown));
+    lastCheck = millis();
+    return true;
+  }
+
+  void standby(bool linked = false) {
+    strcpy(target[0], "HarborPad       ");
+    strcpy(target[1], linked ? "WAITING FOR DATA" : "WAITING FOR GAME");
+    dirty = true;
+  }
+
+  void begin() {
+    busReady = Wire.begin(LCD_SDA_PIN, LCD_SCL_PIN, 100000);
+    Wire.setTimeOut(10);
+    available = initialize();
+    standby();
+  }
+
+  void score(const char *value) {
+    if (!available || *value < '0' || *value > '9') return;
+    char *end;
+    const auto n = strtoull(value, &end, 10);
+    if (n > UINT32_MAX || *end != ',' || (*value == '0' && end != value + 1)) return;
+    const char *state = end + 1;
+    if (strcmp(state, "READY") && strcmp(state, "RUN") &&
+        strcmp(state, "PAUSE") && strcmp(state, "FINAL")) return;
+    snprintf(target[0], sizeof(target[0]), "SCORE %10lu", (unsigned long)n);
+    snprintf(target[1], sizeof(target[1]), "%-16s", state);
+    dirty = true;
+  }
+
+  bool refresh(uint32_t now) {
+    // 每輪至多處理一次 I²C 傳輸（游標 + 三個字元），中間照常讀取按鍵與旋鈕。
+    if (dirty) {
+      for (int row = 0; row < 2; ++row) {
+        for (int i = 0; i < 16; ++i) {
+          if (shown[row][i] == target[row][i]) continue;
+          Wire.beginTransmission(address);
+          put(0x80 + row * 0x40 + i, false);
+          int j = i;
+          while (j < 16 && j < i + 3 && shown[row][j] != target[row][j]) {
+            put(target[row][j], true);
+            ++j;
+          }
+          if (Wire.endTransmission()) return false;
+          memcpy(shown[row] + i, target[row] + i, j - i);
+          lastCheck = now;
+          return true;
+        }
+      }
+      dirty = false;
+    }
+    if (now - lastCheck < 1000) return true;
+    lastCheck = now;
+    return probe(address);  // 暫停或結算時仍可回報背板斷線
+  }
+} lcd;
+
 #if HARBOR_SD
 // 自訂 SCK 為 14，避開連線綠燈 GPIO18。
 constexpr uint8_t CARD_CS_PIN = 13, CARD_CLOCK_PIN = 14, CARD_IN_PIN = 19, CARD_OUT_PIN = 23;
 constexpr bool cardPinFree(uint8_t pin) {
   return pin != LEFT_PIN && pin != RIGHT_PIN && (!HAS_BRAKE || pin != BRAKE_PIN) &&
          pin != LIGHT_PIN && pin != LINK_LED_PIN && pin != HIT_LED_PIN &&
+         pin != LCD_SDA_PIN && pin != LCD_SCL_PIN &&
          (!HARBOR_POT || pin != POT_PIN);
 }
 static_assert(cardPinFree(CARD_CS_PIN) && cardPinFree(CARD_CLOCK_PIN) &&
@@ -327,6 +454,7 @@ void leaveGame() {
   card.announce = false;
 #endif
   online = false;
+  lcd.standby();
   neutralReported = linkConfirmed = false;
   hitLamp.clear();
   phase = Practice::Release;
@@ -348,6 +476,9 @@ void reportKeys(uint32_t now) {
 
 void hostCommand(const char *line, uint32_t now) {
   if (strcmp(line, "HELLO,1") == 0) {
+    if (lcd.available && !lcd.probe(lcd.address)) lcd.available = false;
+    if (!lcd.available) lcd.available = lcd.initialize();
+    lcd.standby();
     phase = Practice::Release;
     online = true;
     neutralReported = linkConfirmed = false;
@@ -358,8 +489,9 @@ void hostCommand(const char *line, uint32_t now) {
 #if HARBOR_POT
     pot.sample(now, true);
 #endif
-    Serial.printf("READY,1,1.3.0,%d,LED,%lu\n", HAS_BRAKE ? 3 : 2, (unsigned long)bestMs);
+    Serial.printf("READY,1,1.4.0,%d,LED,%lu\n", HAS_BRAKE ? 3 : 2, (unsigned long)bestMs);
     Serial.print("LEDS,2\n");
+    Serial.printf("LCD,%d\n", lcd.available);
 #if HARBOR_SD
     card.announce = false;
     Serial.print("SD,1\n");  // 表示韌體支援備份。此時尚未掛載記憶卡。
@@ -374,8 +506,15 @@ void hostCommand(const char *line, uint32_t now) {
     return;
   }
   if (!strcmp(line, "PING")) {
-    if (neutralReported) linkConfirmed = true;
+    if (neutralReported && !linkConfirmed) {
+      linkConfirmed = true;
+      lcd.standby(true);
+    }
     lastHost = now;
+    return;
+  }
+  if (!strncmp(line, "SCORE,", 6)) {
+    if (linkConfirmed) lcd.score(line + 6);
     return;
   }
 #if HARBOR_SD
@@ -446,6 +585,7 @@ void setup() {
 #endif
   storageOK = scores.begin("harborpad", false);
   if (storageOK) bestMs = scores.getUInt("best", 0);
+  lcd.begin();
 }
 
 void loop() {
@@ -469,4 +609,8 @@ void loop() {
   lamp.update(now, phase == Practice::Armed || phase == Practice::Go);
   hitLamp.update(now);
   digitalWrite(LINK_LED_PIN, online && linkConfirmed ? HIGH : LOW);
+  if (lcd.available && !lcd.refresh(now)) {
+    lcd.available = false;  // 避免錯誤時每輪重試，下次 HELLO 才重新偵測
+    if (online) Serial.print("LCD,0\n");
+  }
 }

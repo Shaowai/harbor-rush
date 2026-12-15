@@ -6,13 +6,26 @@
 
 使用 Windows 桌機版 Chrome 及 NodeMCU-32S。只用鍵盤也能玩。
 
-- [下載 Arduino IDE 程式包，含接線圖與說明](https://shaowai.github.io/harbor-rush/downloads/HarborPad-1.3.0.zip) 或 [查看 HarborPad.ino 原始碼](HarborPad/HarborPad.ino)
-- [開啟互動接線圖](https://shaowai.github.io/harbor-rush/wiring/) 或 [列印兩頁 A4 接線圖](wiring/HarborPad.pdf)
-- [麵包板孔位](wiring/breadboard.png) · [電路原理](wiring/circuit.png) · [選配 microSD 接線](wiring/microsd.svg)
+- [下載 HarborPad 1.4.0 Arduino IDE 程式包，含接線圖與說明](https://shaowai.github.io/harbor-rush/downloads/HarborPad-1.4.0.zip) 或 [查看 HarborPad.ino 原始碼](HarborPad/HarborPad.ino)
+- [開啟互動接線圖](https://shaowai.github.io/harbor-rush/wiring/) 或 [列印三頁 A4 接線圖](wiring/HarborPad.pdf)
+- [麵包板孔位](wiring/breadboard.png) · [電路原理](wiring/circuit.png) · [LCD 1602 接線](wiring/lcd1602.png) · [選配 microSD 接線](wiring/microsd.svg)
 
 先斷電接線。雙鍵各有一腳接 GND，另一腳左鍵接 GPIO25、右鍵接 GPIO26。選配 B10K 旋鈕中腳接 GPIO34，外腳接 3V3 與 GND。雙 LED 接法見下方。
 
 解壓縮後，用 Arduino IDE 開啟 `HarborPad/HarborPad.ino`，在開發板管理員安裝 Espressif Systems 的 ESP32 套件。選擇 NodeMCU-32S 與相同 COM 埠，上傳後關閉序列埠監控視窗。回到遊戲，按「連接手把」，放開按鍵後進入「手把檢測」確認版本及燈號。
+
+## Mirotek LCD 1602 計分板
+
+網頁 1.5.0 起，積分與結算總分只顯示在手把 LCD。網頁保留生命、距離、閃避、連擊、衝刺及排名。鍵盤與舊手把也能玩，結算後可下載 CSV 查看 `score` 欄位。
+
+使用四針 LCM1602 IIC 背板，斷電後先核對[米羅模組電壓](https://shop.mirotek.com.tw/shop/400029/)，依 [LCD 接線圖](wiring/lcd1602.png) 擇一接線。
+
+- **5 V 版**使用[雙向 I²C 電平轉換器](https://learn.sparkfun.com/tutorials/bi-directional-logic-level-converter-hookup-guide/all)。3V3 接 LV，穩定 5 V 接 HV 與 LCD VCC，所有 GND 共地。GPIO21 接 LV1、HV1 接 SDA。GPIO22 接 LV2、HV2 接 SCL。5 V 訊號不得直連 ESP32，原本的 3V3 電源軌也不可接 5 V。
+- **3.3 V 專用版**須確認兩條訊號只上拉至 3.3 V。VCC 接 3V3，GND 共地，SDA 接 GPIO21，SCL 接 GPIO22。此版不可接 5 V。
+
+用 Arduino IDE 上傳 HarborPad 1.4.0，使用內建 `Wire`，無須另裝 LCD 函式庫。自動檢查 `0x27` 和 `0x3F`，其他相容背板可設定 `HARBOR_LCD_ADDR`。上電時應顯示 `WAITING FOR GAME`。連上遊戲後，在「手把檢測」確認 LCD 有回應。若只有背光，請微調背板的對比度旋鈕。
+
+第一列為 `SCORE` 和積分。第二列待命為 `READY`，行駛為 `RUN`，暫停為 `PAUSE`，結算為 `FINAL`。回主選單或再挑戰會歸零。若沒有偵測到 LCD，請斷電檢查接線與位址後重連。
 
 ## 遊戲操作
 
