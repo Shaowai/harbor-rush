@@ -6,7 +6,7 @@
 
 使用 Windows 桌機版 Chrome 及 NodeMCU-32S。只用鍵盤也能玩。
 
-- [下載 HarborPad 1.4.0 Arduino IDE 程式包，含接線圖與說明](https://shaowai.github.io/harbor-rush/downloads/HarborPad-1.4.0.zip) 或 [查看 HarborPad.ino 原始碼](HarborPad/HarborPad.ino)
+- [下載 HarborPad 1.4.1 Arduino IDE 程式包，含接線圖與說明](https://shaowai.github.io/harbor-rush/downloads/HarborPad-1.4.1.zip) 或 [查看 HarborPad.ino 原始碼](HarborPad/HarborPad.ino)
 - [開啟互動接線圖](https://shaowai.github.io/harbor-rush/wiring/) 或 [列印三頁 A4 接線圖](wiring/HarborPad.pdf)
 - [麵包板孔位](wiring/breadboard.png) · [電路原理](wiring/circuit.png) · [LCD 1602 接線](wiring/lcd1602.png) · [選配 microSD 接線](wiring/microsd.svg)
 
@@ -23,7 +23,13 @@
 - **5 V 版**使用[雙向 I²C 電平轉換器](https://learn.sparkfun.com/tutorials/bi-directional-logic-level-converter-hookup-guide/all)。3V3 接 LV，穩定 5 V 接 HV 與 LCD VCC，所有 GND 共地。GPIO21 接 LV1、HV1 接 SDA。GPIO22 接 LV2、HV2 接 SCL。5 V 訊號不得直連 ESP32，原本的 3V3 電源軌也不可接 5 V。
 - **3.3 V 專用版**須確認兩條訊號只上拉至 3.3 V。VCC 接 3V3，GND 共地，SDA 接 GPIO21，SCL 接 GPIO22。此版不可接 5 V。
 
-用 Arduino IDE 上傳 HarborPad 1.4.0，使用內建 `Wire`，無須另裝 LCD 函式庫。自動檢查 `0x27` 和 `0x3F`，其他相容背板可設定 `HARBOR_LCD_ADDR`。上電時應顯示 `WAITING FOR GAME`。連上遊戲後，在「手把檢測」確認 LCD 有回應。若只有背光，請微調背板的對比度旋鈕。
+用 Arduino IDE 上傳 HarborPad 1.4.1，使用內建 `Wire`，無須另裝 LCD 函式庫。上電時應顯示 `WAITING FOR GAME`。自動檢查 `0x27` 和 `0x3F`，其他相容背板可設定 `HARBOR_LCD_ADDR`。
+
+### 背光亮但看不到字
+
+1. 點「手把檢測」。若顯示「LCD 1602 已回應」，代表背板有回應，還需要目視確認文字。慢慢調整 LCD 背板藍色小方塊的十字螺絲，直到看得清楚。請保留車速旋鈕原來的設定。[米羅對比度說明](https://shop.mirotek.com.tw/iot/esp32-start-9/)
+2. 按「測試 LCD」。手把螢幕應依序顯示 1111、2222、3333，接著回到 0 和 READY。測試不會產生遊戲成績。若找不到按鈕，請按 Ctrl+F5 重新載入遊戲。
+3. HarborPad 1.4.0 若已偵測到 LCD 也能收到測試數字。升級到 1.4.1 後，連線和測試時都會重新初始化螢幕，並回報位址。若持續空白或只有方格，請斷電核對背板電壓及 16 個焊點。
 
 第一列為 `SCORE` 和積分。第二列待命為 `READY`，行駛為 `RUN`，暫停為 `PAUSE`，結算為 `FINAL`。回主選單或再挑戰會歸零。若沒有偵測到 LCD，請斷電檢查接線與位址後重連。
 
