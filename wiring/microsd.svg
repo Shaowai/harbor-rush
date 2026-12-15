@@ -1,0 +1,169 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink"
+     width="100%" viewBox="0 0 1440 1090" role="img" aria-labelledby="title desc" lang="zh-Hant">
+  <title id="title">港線追秒｜NodeMCU ESP-32S 與選配 SPI microSD 備份模組接線圖</title>
+  <desc id="desc">拔除電源再接線。使用供電與訊號均支援 3.3 V 的讀卡模組。依板上印字找腳位，圖中排列並非實際順序。3V3 接 VCC，GND 接 GND，GPIO13 接 CS，GPIO14 接 SCK 或 CLK，GPIO19 接 MISO 或 DO，GPIO23 接 MOSI 或 DI。請勿接 5 V。使用已備份的 FAT32 記憶卡，寫入 HARBOR.CSV 時不要拔卡。手把原有的按鍵、旋鈕及燈號接線維持不變。</desc>
+  <defs>
+    <style>
+      text{font-family:"Microsoft JhengHei","Noto Sans TC","PingFang TC",sans-serif;fill:#173245;font-size:22px}
+      .bold{font-weight:700}.mono{font-family:Consolas,"Liberation Mono",monospace;font-weight:700}
+      .white{fill:#fff}.mint{fill:#7ee8d4}.dark{fill:#173245}.muted{fill:#415c6c}
+      .teal{fill:#007461}.orange{fill:#a44714}.small{font-size:19px}.sub{font-size:25px}
+      .wire{fill:none;stroke-width:6;stroke-linejoin:round;stroke-linecap:round}
+      .center{text-anchor:middle}.purple{fill:#69479a}
+      .blue{fill:#165796}.red{fill:#a52828}
+    </style>
+    <pattern id="pads" x="5" width="10" height="15" patternUnits="userSpaceOnUse">
+      <circle cx="5" cy="7.5" r="3.4" fill="#e6bb72"/><circle cx="5" cy="7.5" r="1.6" fill="#182733"/>
+    </pattern>
+    <pattern id="checks" width="26" height="26" patternUnits="userSpaceOnUse">
+      <path fill="#5de2c8" d="M0 0h13v13H0zM13 13h13v13H13z"/>
+    </pattern>
+    <linearGradient id="metal" x1="0" y1="0" x2=".8" y2="1">
+      <stop stop-color="#c9dadf"/><stop offset=".52" stop-color="#f7f9fa"/><stop offset="1" stop-color="#a5bbc5"/>
+    </linearGradient>
+    <g id="port">
+      <rect x="262" y="-26" width="173" height="52" rx="9" fill="#163745" stroke="#719299" stroke-width="1.4"/>
+      <circle cx="435" r="12" fill="#f2d294"/><circle cx="435" r="6.3" fill="currentColor"/>
+    </g>
+    <g id="port-pair">
+      <use xlink:href="#port"/>
+      <use xlink:href="#port" transform="translate(1440 0) scale(-1 1)"/>
+    </g>
+    <g id="right"><path d="M0 0l-20-12v24z" fill="currentColor"/></g>
+  </defs>
+
+  <rect width="1440" height="1090" fill="#f5f9fa"/>
+  <path d="M0 0h1440v111H0z" fill="#122e40"/>
+  <path d="M0 0h17v111H0z" fill="#5de2c8"/>
+  <rect x="56" y="32" width="52" height="52" fill="url(#checks)"/>
+  <text x="130" y="41" class="mono mint small" letter-spacing="3">HARBOR RUSH  /  港線追秒</text>
+  <text x="128" y="90" class="white bold" style="font-size:37px">選配 microSD 備份模組接線圖</text>
+  <text x="1384" y="52" text-anchor="end" class="white bold sub">NodeMCU ESP-32S</text>
+  <text x="1384" y="86" text-anchor="end" class="mint mono small">HarborPad.ino   /   1.3.0</text>
+
+  <text x="56" y="159" class="bold orange sub">拔除 USB 和外接電源後再接線。</text>
+  <text x="462" y="159" class="bold">依板上印字找腳位，圖中排列不代表實際順序。</text>
+  <text x="1384" y="159" text-anchor="end" class="red bold">供電、訊號都用 3.3 V，勿接 5 V。</text>
+
+  <rect x="56" y="193" width="1328" height="545" rx="22" fill="#fff" stroke="#d3e0e6" stroke-width="2"/>
+  <rect x="56" y="193" width="379" height="545" rx="22" fill="#1c4853"/>
+  <rect x="1005" y="193" width="379" height="545" rx="22" fill="#1c4853"/>
+  <path d="M243 216V715M1197 216V715" stroke="#568087" stroke-width="1.5"/>
+
+  <!-- The two devices are illustrations only. Use their labels for the six connections. -->
+  <g transform="translate(90 304)">
+    <rect width="120" height="248" rx="9" fill="#102833" stroke="#679099" stroke-width="2"/>
+    <rect x="5" y="14" width="10" height="221" fill="url(#pads)"/>
+    <rect x="105" y="14" width="10" height="221" fill="url(#pads)"/>
+    <path d="M22 39V7h76v32Z" fill="#133f46"/>
+    <path d="M28 38V13h10v17h10V13h10v17h10V13h10v17h11V12" stroke="#d4b982" fill="none" stroke-width="3"/>
+    <rect x="21" y="39" width="78" height="88" rx="3" fill="url(#metal)"/>
+    <text x="60" y="84" text-anchor="middle" class="mono" style="font-size:20px">ESP32</text>
+    <path d="M33 97H85m-46 7h40" stroke="#8199a5" stroke-width="2"/>
+    <path d="M23 140h25v30H23zM67 158h28v30H67z" fill="#09151e" stroke="#839ca6" stroke-dasharray="2 3" stroke-width="4"/>
+    <path d="M57 133v43H42v15m21-48h23m-61 40h6v14h26v19m32-20H71v18" fill="none" stroke="#48757c" stroke-width="2"/>
+    <rect x="18" y="206" width="20" height="20" rx="3" fill="#afbfc5"/>
+    <rect x="82" y="206" width="20" height="20" rx="3" fill="#afbfc5"/>
+    <circle cx="28" cy="216" r="7" fill="#2a4047"/><circle cx="92" cy="216" r="7" fill="#2a4047"/>
+    <rect x="43" y="221" width="34" height="32" rx="4" fill="url(#metal)"/>
+    <rect x="46" y="244" width="28" height="6" rx="3" fill="#0b2835"/>
+  </g>
+  <g class="center">
+    <text x="149" y="250" class="mint bold">開發板</text>
+    <text x="149" y="607" class="white bold">NodeMCU</text>
+    <text x="149" y="641" class="mint mono sub">ESP-32S</text>
+    <text x="149" y="688" class="white small">USB 連接電腦</text>
+  </g>
+
+  <g transform="translate(1225 320)">
+    <rect width="130" height="183" rx="8" fill="#0e776b" stroke="#76b1ab" stroke-width="2"/>
+    <circle cx="13" cy="15" r="7" fill="#f2d294"/><circle cx="13" cy="15" r="4" fill="#122e40"/>
+    <circle cx="117" cy="15" r="7" fill="#f2d294"/><circle cx="117" cy="15" r="4" fill="#122e40"/>
+    <path d="M40 34v29l-17 18v40M49 34v43l-19 18v22M58 34v58l-15 15M68 34v40l15 20v26M78 34v32l17 18v40M87 34v20l19 22v53" stroke="#65bb8b" stroke-width="3" fill="none"/>
+    <g fill="#e9c47e" stroke="#0a463f" stroke-width="5">
+      <path d="M34 10h62v32H34z" fill="#0a463f" stroke="none"/>
+      <path d="M39 16h52M39 26h52M39 36h52" stroke="#e9c47e" stroke-dasharray="5 4" stroke-width="6"/>
+    </g>
+    <path d="M19 69h92v105H19Z" fill="#0b1c27"/>
+    <path d="M23 104h84v114l-10 10H23Z" fill="#152b3b" stroke="#7e929b" stroke-width="2"/>
+    <path d="M23 183h84v34l-10 11H23Z" fill="#ba413c"/>
+    <text x="65" y="211" class="mono white center small">microSD</text>
+    <path d="M11 69h108v109H91l-8-9H47l-8 9H11Z" fill="url(#metal)" stroke="#587481" stroke-width="2"/>
+    <path d="M18 76v67M112 76v67M29 128v25h72v-25" stroke="#97aab3" stroke-width="3" fill="none"/>
+    <path d="M33 78v12m10-12v12m10-12v12m10-12v12m10-12v12m10-12v12m10-12v12" stroke="#94683d" stroke-width="5"/>
+    <path d="M65 103l-15 15h10v17h10v-17h10Z" fill="#526b76"/>
+  </g>
+  <g class="center">
+    <text x="1290" y="250" class="mint bold">讀卡模組</text>
+    <text x="1290" y="607" class="white bold">SPI microSD</text>
+    <text x="1290" y="641" class="mint mono sub">3.3 V</text>
+    <text x="1290" y="688" class="white small">支援 3.3 V 供電</text>
+  </g>
+
+  <!-- Six independent wires. Arrows indicate signal flow. -->
+  <g transform="translate(0 265)" color="#c64241" class="center">
+    <path class="wire" stroke="currentColor" d="M435 0H1005"/>
+    <use xlink:href="#port-pair"/>
+    <text x="344" y="8" class="white mono sub">3V3</text>
+    <text x="1096" y="8" class="white mono sub">VCC</text>
+    <text x="720" y="-14" class="bold red">電源 3.3 V</text>
+  </g>
+  <g transform="translate(0 348)" color="#243949" class="center">
+    <path class="wire" stroke="currentColor" d="M435 0H1005"/>
+    <use xlink:href="#port-pair"/>
+    <text x="344" y="8" class="white mono sub">GND</text>
+    <text x="1096" y="8" class="white mono sub">GND</text>
+    <text x="720" y="-14" class="bold dark">共用地線</text>
+  </g>
+  <g transform="translate(0 431)" color="#c86324" class="center">
+    <path class="wire" stroke="currentColor" d="M435 0H1005"/><use xlink:href="#right" x="953"/>
+    <use xlink:href="#port-pair"/>
+    <text x="344" y="8" class="white mono sub">GPIO13</text>
+    <text x="1096" y="8" class="white mono sub">CS</text>
+    <text x="720" y="-14" class="bold orange">選取記憶卡</text>
+  </g>
+  <g transform="translate(0 514)" color="#7755ab" class="center">
+    <path class="wire" stroke="currentColor" d="M435 0H1005"/><use xlink:href="#right" x="953"/>
+    <use xlink:href="#port-pair"/>
+    <text x="344" y="8" class="white mono sub">GPIO14</text>
+    <text x="1096" y="8" class="white mono sub">SCK / CLK</text>
+    <text x="720" y="-14" class="bold purple">時脈訊號</text>
+  </g>
+  <g transform="translate(0 597)" color="#246cb5" class="center">
+    <path class="wire" stroke="currentColor" d="M435 0H1005"/><use xlink:href="#right" transform="translate(487 0) scale(-1 1)"/>
+    <use xlink:href="#port-pair"/>
+    <text x="344" y="8" class="white mono sub">GPIO19</text>
+    <text x="1096" y="8" class="white mono sub">MISO / DO</text>
+    <text x="720" y="-14" class="bold blue">ESP32 讀取卡片資料</text>
+  </g>
+  <g transform="translate(0 680)" color="#00866f" class="center">
+    <path class="wire" stroke="currentColor" d="M435 0H1005"/><use xlink:href="#right" x="953"/>
+    <use xlink:href="#port-pair"/>
+    <text x="344" y="8" class="white mono sub">GPIO23</text>
+    <text x="1096" y="8" class="white mono sub">MOSI / DI</text>
+    <text x="720" y="-14" class="bold teal">ESP32 傳送資料給卡片</text>
+  </g>
+  <g transform="translate(56 780)">
+    <text y="22" class="bold sub">手把原有接線維持不變</text>
+    <text y="70" class="teal bold">方向鍵</text>
+    <text x="145" y="70">左鍵 GPIO25，右鍵 GPIO26。</text>
+    <text y="109" class="orange bold">選配煞車</text>
+    <text x="145" y="109">第三鍵接 GPIO27。</text>
+    <text y="148" class="blue bold">調速旋鈕</text>
+    <text x="145" y="148">中間滑動腳接 GPIO34。</text>
+    <text y="187" class="bold">回饋燈</text>
+    <text x="145" y="187">綠燈 GPIO18，紅燈 GPIO4。</text>
+  </g>
+  <path d="M682 775V980" stroke="#c6d7df" stroke-width="2"/>
+  <g transform="translate(720 780)">
+    <text y="22" class="bold sub">使用前先備份卡片上的檔案</text>
+    <text y="70">使用 FAT32 格式的 microSD 卡，先插卡再接電。</text>
+    <text y="109">備份時，成績會寫入卡片根目錄的 <tspan class="mono teal">HARBOR.CSV</tspan>。</text>
+    <text y="148" class="red bold">寫入期間不要拔卡或切斷電源。</text>
+    <text y="187">等寫入完成後，拔除電源再取出卡片。</text>
+  </g>
+  <path d="M0 1011H1440V1090H0Z" fill="#e1eff0"/>
+  <text x="56" y="1059" class="bold">辨識腳位</text>
+  <text x="187" y="1059">GPIO13 也可能標為 P13 或 IO13。</text>
+  <text x="1384" y="1059" text-anchor="end" class="teal bold">模組上的 DO 接 GPIO19，DI 接 GPIO23，兩條線請勿對調。</text>
+</svg>

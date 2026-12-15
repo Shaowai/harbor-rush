@@ -2,6 +2,20 @@
 
 [開啟無盡挑戰](https://shaowai.github.io/harbor-rush/)
 
+## 下載手把程式與接線圖
+
+使用 Windows 桌機版 Chrome 及 NodeMCU-32S。只用鍵盤也能玩。
+
+- [下載 Arduino IDE 程式包，含接線圖與說明](https://shaowai.github.io/harbor-rush/downloads/HarborPad-1.3.0.zip) 或 [查看 HarborPad.ino 原始碼](HarborPad/HarborPad.ino)
+- [開啟互動接線圖](https://shaowai.github.io/harbor-rush/wiring/) 或 [列印兩頁 A4 接線圖](wiring/HarborPad.pdf)
+- [麵包板孔位](wiring/breadboard.png) · [電路原理](wiring/circuit.png) · [選配 microSD 接線](wiring/microsd.svg)
+
+先斷電接線。雙鍵各有一腳接 GND，另一腳左鍵接 GPIO25、右鍵接 GPIO26。選配 B10K 旋鈕中腳接 GPIO34，外腳接 3V3 與 GND。雙 LED 接法見下方。
+
+解壓縮後，用 Arduino IDE 開啟 `HarborPad/HarborPad.ino`，在開發板管理員安裝 Espressif Systems 的 ESP32 套件。選擇 NodeMCU-32S 與相同 COM 埠，上傳後關閉序列埠監控視窗。回到遊戲，按「連接手把」，放開按鍵後進入「手把檢測」確認版本及燈號。
+
+## 遊戲操作
+
 按 Enter 出發，沿著貨櫃碼頭、白塔海堤、跨港大橋一路累積積分。每公里換一個港景，最高難度為第 8 級。路線會繼續變化，沒有終點。
 
 - 用 ← → 或 A、D 轉彎，放開自動加速。同按左右鍵或按空白鍵煞車。
@@ -28,4 +42,4 @@ HarborPad 1.3.0 支援兩顆外接 LED。斷電後把綠燈長腳經 470 Ω 電�
 - 手把若已裝 HarborPad 1.2.0 以上韌體且接有 3.3 V SPI microSD 模組，插入 FAT32 卡後可按「存到 SD 卡」。請先斷電接線，VCC、GND、CS、SCK、MISO、MOSI 依序接 3V3、GND、GPIO13、GPIO14、GPIO19、GPIO23。
 - 「手把檢測」可開啟自動備份。每次結算都會在卡片根目錄的 `HARBOR.CSV` 追加一列。看到寫入成功後再斷電取卡。若寫入失敗，請在下一次結算前補存或下載 CSV。
 
-此儲存庫提供可直接遊玩的單檔網站。字型與圖示的授權資訊包含在 index.html。
+此儲存庫提供可直接遊玩的單檔網站、手把韌體與接線圖。字型與圖示的授權資訊包含在 index.html。
